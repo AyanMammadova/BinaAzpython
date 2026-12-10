@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Large raw data (keep the small samples)
+2015_Street_Tree_Census*.csv
+tree_census_100k.csv
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
