@@ -1,58 +1,62 @@
-# Bina.az Real Estate Price Analysis
+# Bina.az House Sale Price Analysis
 
-Exploratory analysis of ~100,000 property listings scraped from Bina.az, Azerbaijan's largest real estate marketplace. The goal is to understand how listing prices vary by city, property category, building height, renovation status and over time.
+Exploratory data analysis of about 100,000 property sale listings scraped from [bina.az](https://bina.az), Azerbaijan's largest real estate marketplace. The goal is to see how asking prices change with property size, category, renovation status and over time, and who the most active agencies are.
 
 ## Data
 
-`house_sale.csv.gz` contains the raw scraped listings (gzip-compressed to fit GitHub's file size limit; pandas reads it directly). Key fields: price, price per m², city, location, category, floor, room count, area, land size, renovation status, mortgage availability, seller type and listing date.
+`house_sale.csv.gz` holds the raw scrape: 100,775 listings and 51 columns, all from the `/alqi-satqi` (for sale) pages, with listing dates from January to December 2024. 
 
-## Cleaning steps
+The file is gzip-compressed to fit GitHub's file size limit, and pandas reads it directly.
 
-- Selected 23 relevant columns from the raw scrape
-- Converted listing dates (`day_y`) to datetime for monthly trends
-- Filled missing categorical values where missing has a clear meaning: no `repair` value → not renovated (Təmirsiz), no `mortgage` → no mortgage option, no `vip` → regular listing, no `products_label` → not an agency, no `bill_of_sale` → no ownership document
-- Filled missing seller/shop and building type fields with "Qeyd edilməyib" (not specified)
-- Cleaned `unit_price` from text ("1 850 AZN/m²") to numbers and filled missing values with the median
-- Converted land size from text ("6 sot") to a numeric `Torpaq` column (in sot) and dropped the original text `Torpaq sahəsi` column after creating the numeric version
-- Converted room count (`Otaq sayı`) to integer
-- Split `Mərtəbə` ("3 / 5") into `floor` and `total_floors`
-- Filled missing floor values with "1/1", room counts with 1 and land size with "0 sot"
+## Cleaning
+
+I kept 19 of the 51 columns (price, location, category, area, land size, repair, mortgage, seller and agency fields, views and listing date) and converted the listing date `day_y` to datetime.
+
+Missing values were filled where a missing value has a clear meaning. No `repair` value was treated as not renovated (Təmirsiz), no `mortgage` as no mortgage option, no `vip` as a regular listing, no `products_label` as not an agency, and no `bill_of_sale` as no ownership document. Missing agency names became "Qeyd edilməyib" (not specified), and missing land size became 0 sot. Rows with no `owner_title` were dropped (657 rows).
+
+Text columns were turned into numbers: land size ("6 sot") into a numeric `Torpaq` column, area ("85 m²") into `area`, and room count into an integer.
+
+The raw prices had obvious errors, from 11 AZN up to 600 million AZN. I removed outliers in two steps: first everything outside the 1st and 99th percentiles of `total_price`, then everything outside the IQR bounds (Q1 − 1.5·IQR, Q3 + 1.5·IQR). The before and after scatter plots are at the end of the notebook.
+
+The data was scraped twice: `price` comes from the listing pages and `total_price` from the detail pages, scraped later. Where the two differed, the price had probably changed between scrapes, so I kept only the rows where they match.
+
+After cleaning, 91,836 listings remain, with prices between 28,500 and 620,000 AZN and a median of 205,000 AZN.
 
 ## Key findings
 
-### 1. Prices over time
+### 1. Prices were flat through 2024
 ![Median listing price by month](images/monthly_price.png)
 
-TODO: one sentence on the trend.
+The monthly median price stayed between 195k and 210k AZN all year, with no clear upward or downward trend. Listing volume varied a lot more than price, from about 700 listings in October to over 10,000 in August and November.
 
-### 2. Price by city
-![Average listing price by city](images/price_by_city.png)
+### 2. Bigger properties cost more, but the gain slows down
+![Median price by area](images/price_by_area.png)
 
-Bakı is clearly the most expensive market, with an average listing price of roughly 340k AZN, about 2.5x Xırdalan (~135k AZN). Cities with fewer than 30 listings are left out of this chart, and only three pass that bar, so the market in this data is heavily concentrated around Baku.
+The median price rises steadily from 110k AZN for properties under 50 m² to 350k AZN at 150–200 m². Above 200 m² the curve flattens (415k at 200–300 m², 435k at 300–500 m²), partly because the price filter cuts off the most expensive listings.
 
-### 3. Price by category
+### 3. New builds are the largest and one of the priciest categories
 ![Median price by category](images/price_by_category.png)
 
-TODO: which category is most and least expensive.
+New builds (Yeni tikili) make up 60% of the cleaned listings, with a median of 239k AZN, compared with 145k for old builds (Köhnə tikili). Offices (345k) and commercial objects (270k) have the highest medians, but offices have fewer than 100 listings, so that number is less reliable. Garages are the cheapest at about 40k.
 
-### 4. Price by building height
-![Median price by number of storeys](images/price_by_storeys.png)
+### 4. Renovation matters for houses, less for new builds
+![Median price by category and repair status](images/price_category_repair.png)
 
-Building heights with fewer than 30 listings are left out. TODO: do taller buildings mean higher prices?
+Renovated houses and villas (Həyət evi/Bağ evi) have a median of 198k against 160k for unrenovated ones. For new builds the pattern reverses: unrenovated flats have a higher median (255.5k) than renovated ones (235k). A likely reason is that unrenovated new-build flats are often in new, more expensive complexes, so location and building age matter more than the renovation itself. This chart shows medians only and doesn't control for area or district.
 
-### 5. Renovation status
-![Repair status share](images/repair_share.png)
+### 5. Most listings are renovated, a third offer a mortgage
+![Repair and mortgage share](images/repair_mortgage_share.png)
 
-About 81% of listings are renovated.
+83% of listings are renovated and 33% offer a mortgage option.
 
-### 6. Mortgage availability
-![Mortgage option share](images/mortgage_share.png)
+### 6. Agencies dominate the market
+![Top 10 agencies by number of listings](images/top_agencies.png)
 
-TODO: share of listings offering a mortgage.
+72% of cleaned listings have an agency name. The most active agency is Real Əmlak Yeni Yasamal with 2,217 listings, and several branches of the Real Əmlak and EVA Group networks are in the top 10, so a few agency networks post a large share of all listings.
 
 ## Limitations
 
-Missing floor values were filled with "1/1" and missing room counts with 1, which inflates those groups. Prices are asking prices, not final sale prices.
+These are asking prices, not final sale prices. The IQR filter sets an upper limit of about 620k AZN, so luxury properties are excluded and medians for the largest properties and for offices are pulled down. Missing `repair` values were treated as unrenovated, which also puts all land and garage listings in the unrenovated group. Months with few listings, such as October, give less reliable medians. Almost every listing is in Baku, so the results don't describe other regions.
 
 ## Tools
 
