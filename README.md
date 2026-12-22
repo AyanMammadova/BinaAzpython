@@ -27,7 +27,7 @@ After cleaning, 91,836 listings remain, with prices between 28,500 and 620,000 A
 ### 1. Prices were flat through 2024
 ![Median listing price by month](images/monthly_price.png)
 
-The monthly median price stayed between 195k and 210k AZN all year, with no clear upward or downward trend. Listing volume varied a lot more than price, from about 700 listings in October to over 10,000 in August and November.
+The monthly median price stayed between 195k and 210k AZN all year, with no clear upward or downward trend. The lowest months were March and October (195k) and the highest was November (210k). The y-axis runs from 180k to 220k, so these small changes look bigger than they are. Listing volume varied a lot more than price, from about 700 listings in October to over 10,000 in August and November.
 
 ### 2. Bigger properties cost more, but the gain slows down
 ![Median price by area](images/price_by_area.png)
